@@ -1,0 +1,7 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Auto-generated runtime database and PDF reports
+vehicles.db
+reports/

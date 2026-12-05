@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Service Reminder System</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main stylesheet -->
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <!-- Background glowing radial orbs for 3D depth -->
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-gauge-high logo-icon"></i>
+                <div class="logo-text">
+                    <h2>AutoKeep</h2>
+                    <span>Service Manager</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="register">
+                    <i class="fa-solid fa-car-tunnel"></i>
+                    <span>Register Vehicle</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="update">
+                    <i class="fa-solid fa-wrench"></i>
+                    <span>Update Service</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Search Vehicle</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="history">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Service Logs</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-status">
+                <div class="status-indicator">
+                    <span class="pulse-dot green"></span>
+                    <span class="status-label">Database Sync Active</span>
+                </div>
+                <div class="fallback-mode-badge" style="display: none;">
+                    <i class="fa-solid fa-cloud-slash"></i> Offline Storage Active
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-title">
+                    <span class="breadcrumb">OVERVIEW</span>
+                    <h1 id="page-title">Dashboard</h1>
+                </div>
+                <div class="header-actions">
+                    <div class="current-time-display">
+                        <i class="fa-solid fa-calendar-day"></i>
+                        <span id="live-date">July 16, 2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 3D CAR CANVAS SECTION -->
+            <section class="canvas-section">
+                <div class="canvas-card">
+                    <div class="canvas-header">
+                        <h3><i class="fa-solid fa-cube"></i> Interactive 3D Vehicle Sandbox</h3>
+                        <p>Rotate, inspect, and select parts to view status</p>
+                    </div>
+                    
+                    <div class="canvas-wrapper">
+                        <!-- Three.js Canvas -->
+                        <div id="canvas3d-container"></div>
+                        
+                        <!-- Floating controls -->
+                        <div class="canvas-controls">
+                            <button id="btn-spin" title="Auto Rotate"><i class="fa-solid fa-rotate"></i> Rotate</button>
+                            <button id="btn-reset" title="Reset Camera"><i class="fa-solid fa-expand"></i> Reset</button>
+                        </div>
+                        
+                        <!-- Overlay parts legend -->
+                        <div class="part-indicator-panel">
+                            <div class="indicator-item" data-part="engine">
+                                <span class="indicator-dot red"></span>
+                                <span>Engine</span>
+                            </div>
+                            <div class="indicator-item" data-part="brakes">
+                                <span class="indicator-dot yellow"></span>
+                                <span>Brakes</span>
+                            </div>
+                            <div class="indicator-item" data-part="body">
+                                <span class="indicator-dot blue"></span>
+                                <span>Chassis</span>
+                            </div>
+                            <div class="indicator-item" data-part="wheels">
+                                <span class="indicator-dot green"></span>
+                                <span>Tires</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DYNAMIC TAB PANELS -->
+            <section class="tab-panels">
+                
+                <!-- TAB 1: DASHBOARD -->
+                <div class="tab-panel active" id="tab-dashboard">
+                    <!-- Stat Counters Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-blue"><i class="fa-solid fa-car"></i></div>
+                            <div class="stat-info">
+                                <h3 id="stat-total-vehicles">0</h3>
+                                <p>Vehicles Registered</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-red"><i class="fa-solid fa-circle-exclamation"></i></div>
+                            <div class="stat-info">
+                                <h3 id="stat-overdue">0</h3>
+                                <p>Overdue Services</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <div class="stat-info">
+                                <h3 id="stat-due-soon">0</h3>
+                                <p>Due Within 7 Days</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-green"><i class="fa-solid fa-calendar-check"></i></div>
+                            <div class="stat-info">
+                                <h3 id="stat-serviced">0</h3>
+                                <p>Total Services Logged</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Grid -->
+                    <div class="dashboard-grid">
+                        <!-- Vehicle List Card -->
+                        <div class="content-card vehicle-list-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-list-ul"></i> Vehicle Directory & Reminders</h3>
+                                <div class="card-header-actions">
+                                    <button class="btn btn-secondary btn-sm" id="btn-refresh"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+                                </div>
+                            </div>
+                            <div class="card-body scrollable-body">
+                                <div class="empty-state" id="vehicles-empty">
+                                    <i class="fa-solid fa-car-side empty-icon"></i>
+                                    <p>No vehicles registered in the database yet.</p>
+                                    <button class="btn btn-primary" onclick="switchTab('register')">Add First Vehicle</button>
+                                </div>
+                                <div class="vehicle-cards-container" id="vehicle-cards-list">
+                                    <!-- Dynamic 3D tilt cards will go here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: REGISTER VEHICLE -->
+                <div class="tab-panel" id="tab-register">
+                    <div class="content-card form-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-file-signature"></i> Vehicle Registration Form</h3>
+                            <p>Register a vehicle in the tracking database</p>
+                        </div>
+                        <div class="card-body">
+                            <form id="form-register-vehicle" class="neon-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="reg-vehicle-number">Vehicle Number (Unique)</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-hashtag input-icon"></i>
+                                            <input type="text" id="reg-vehicle-number" placeholder="e.g. MH12AB1234, CA90210" required>
+                                        </div>
+                                        <span class="field-hint">Used as the unique primary key in the database</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="reg-owner-name">Owner's Full Name</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-user input-icon"></i>
+                                            <input type="text" id="reg-owner-name" placeholder="e.g. John Doe" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="reg-vehicle-type">Vehicle Type / Category</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-circle-info input-icon"></i>
+                                            <select id="reg-vehicle-type" required>
+                                                <option value="" disabled selected>Select category</option>
+                                                <option value="Sedan">Sedan / Saloon</option>
+                                                <option value="SUV">SUV / Crossover</option>
+                                                <option value="Hatchback">Hatchback</option>
+                                                <option value="Coupe">Coupe / Sports Car</option>
+                                                <option value="Truck">Truck / Pickup</option>
+                                                <option value="Motorcycle">Motorcycle / Scooter</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="reg-phone-number">Owner's Phone Number</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-phone input-icon"></i>
+                                            <input type="tel" id="reg-phone-number" placeholder="e.g. +14155552671" required>
+                                        </div>
+                                        <span class="field-hint">Must contain at least 7 digits</span>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group form-group-half">
+                                        <label for="reg-last-service">Last Service Date</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-calendar-check input-icon"></i>
+                                            <input type="date" id="reg-last-service" required>
+                                        </div>
+                                        <span class="field-hint">Next service will be calculated as +90 days</span>
+                                    </div>
+                                </div>
+                                <div class="form-footer">
+                                    <button type="submit" class="btn btn-primary btn-glow" id="btn-submit-reg">
+                                        <i class="fa-solid fa-circle-check"></i> Register & Initialize Vehicle
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: UPDATE SERVICE -->
+                <div class="tab-panel" id="tab-update">
+                    <div class="content-card form-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-wrench"></i> Log Completed Service</h3>
+                            <p>Update service status for a vehicle and record event in history log</p>
+                        </div>
+                        <div class="card-body">
+                            <form id="form-update-service" class="neon-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="update-vehicle-number">Select Registered Vehicle</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-car input-icon"></i>
+                                            <select id="update-vehicle-number" required>
+                                                <option value="" disabled selected>Select vehicle</option>
+                                                <!-- Dynamic select option list -->
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="update-service-date">Service Date Completed</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-calendar-plus input-icon"></i>
+                                            <input type="date" id="update-service-date" required>
+                                        </div>
+                                        <span class="field-hint">Cannot be prior to previous service date</span>
+                                    </div>
+                                </div>
+                                <div class="form-footer">
+                                    <button type="submit" class="btn btn-primary btn-glow" id="btn-submit-update">
+                                        <i class="fa-solid fa-floppy-disk"></i> Log Service Completed
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: SEARCH VEHICLE -->
+                <div class="tab-panel" id="tab-search">
+                    <div class="content-card search-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-magnifying-glass"></i> Find Vehicle Profile</h3>
+                            <p>Search by vehicle number for specifications, reminders, and historical data</p>
+                        </div>
+                        <div class="card-body">
+                            <div class="search-bar-wrapper">
+                                <i class="fa-solid fa-magnifying-glass search-bar-icon"></i>
+                                <input type="text" id="search-input" placeholder="Enter Vehicle Number (e.g. MH12AB1234)">
+                                <button class="btn btn-primary btn-glow" id="btn-search-trigger">Search</button>
+                            </div>
+
+                            <div class="search-result-container" id="search-result" style="display: none;">
+                                <!-- Details display in grid layout -->
+                                <div class="result-details-grid">
+                                    <div class="result-card">
+                                        <div class="result-header">
+                                            <i class="fa-solid fa-id-card result-icon"></i>
+                                            <div>
+                                                <h4 id="res-vehicle-number">MH12AB1234</h4>
+                                                <p id="res-owner">Owner: Alice</p>
+                                            </div>
+                                        </div>
+                                        <div class="result-specs">
+                                            <div class="spec-row">
+                                                <span>Vehicle Type:</span>
+                                                <strong id="res-type">Car</strong>
+                                            </div>
+                                            <div class="spec-row">
+                                                <span>Contact Phone:</span>
+                                                <strong id="res-phone">+14155551234</strong>
+                                            </div>
+                                            <div class="spec-row">
+                                                <span>Last Serviced:</span>
+                                                <strong id="res-last">2026-05-18</strong>
+                                            </div>
+                                            <div class="spec-row">
+                                                <span>Next Due Date:</span>
+                                                <strong id="res-next">2026-08-16</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="result-card status-result-card">
+                                        <div class="status-radial-container">
+                                            <div class="status-gauge">
+                                                <span class="days-counter" id="res-days">30</span>
+                                                <span class="days-label">Days Left</span>
+                                            </div>
+                                        </div>
+                                        <div class="status-details">
+                                            <div class="spec-row">
+                                                <span>Alert Status:</span>
+                                                <span class="status-badge" id="res-status">Due in 30 days</span>
+                                            </div>
+                                            <div class="spec-row">
+                                                <span>Total Logged Services:</span>
+                                                <strong id="res-total-count">0</strong>
+                                            </div>
+                                        </div>
+                                        <div class="action-buttons-row">
+                                            <button class="btn btn-secondary btn-sm" id="btn-search-sms"><i class="fa-solid fa-comment-sms"></i> Alert Owner</button>
+                                            <button class="btn btn-secondary btn-sm" id="btn-search-pdf"><i class="fa-solid fa-file-pdf"></i> PDF Report</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="result-history-section">
+                                    <h4><i class="fa-solid fa-history"></i> Completed Services History Logs</h4>
+                                    <div class="table-responsive">
+                                        <table class="history-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>No.</th>
+                                                    <th>Service Date</th>
+                                                    <th>Description</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="search-history-rows">
+                                                <!-- Dynamic rows -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 5: SERVICE HISTORY LOG -->
+                <div class="tab-panel" id="tab-history">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-clock-rotate-left"></i> System Service History Log</h3>
+                            <p>Global registry of all completed services recorded across the entire system</p>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="history-table global-history-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Vehicle Number</th>
+                                            <th>Owner</th>
+                                            <th>Service Date</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="global-history-rows">
+                                        <!-- Dynamic global rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- Alert Modal / Popup for responses -->
+    <div class="modal" id="modal-alert">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h4 id="modal-title">Notification</h4>
+                <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p id="modal-message">Successfully completed action!</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeModal()">Dismiss</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Frontend main logic -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
